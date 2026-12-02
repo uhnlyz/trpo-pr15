@@ -1,17 +1,29 @@
-# Практическая работа № 15 — Vue погодный менеджер
+# Практическая работа № 15 - Погодный менеджер
 
-## Результат
-Выбор из шести городов, текущая температура, ветер и прогноз на три дня. Open-Meteo не требует API-ключа. Offline-demo использует исходный mock_forecast.json и явно помечен как демонстрация.
+## Что сделано
+Приложение на Vue для просмотра погоды. Можно выбрать один из шести городов, посмотреть температуру, ветер и прогноз на три дня. Данные запрашиваются через Open-Meteo, ключ API не нужен. Есть режим Offline-demo с mock_forecast.json.
 
-## Запуск
-Node.js 20.19+ / 22.12+. `npm install`, `npm run dev` (http://localhost:5173), `npm test`, `npm run build`, `npm run preview`.
-
-## Архитектура
-CitySelector → App (выбранный город) → useWeather (data/loading/error) → weather.js (URL, fetch, нормализация) → CurrentWeather / ForecastList. Города читаются из CSV, коды и поля — из JSON. Например:
-```text
-https://api.open-meteo.com/v1/forecast?latitude=55.7558&longitude=37.6176&timezone=Europe%2FMoscow&current=temperature_2m%2Cweather_code%2Cwind_speed_10m&daily=weather_code%2Ctemperature_2m_max%2Ctemperature_2m_min&wind_speed_unit=ms&forecast_days=3
+## Как запустить
+Node.js 20.19+ или 22.12+.
+```bash
+npm install
+npm run dev
 ```
-Ответ: current содержит температуру, код и ветер; daily содержит массивы дат, максимума, минимума и кода. Проверяется структура. Повторный запуск блокируется во время запроса.
+Открыть http://localhost:5173.
 
-## Проверка
-Без города — empty. Выберите город — loading и success; выключите сеть — error, затем включите offline-demo. Неверный JSON проверяется unit-тестом. Проверить Console/Network и build после установки зависимостей. Данные mock не являются текущей погодой.
+## Файлы
+- CitySelector.vue - выбор города.
+- CurrentWeather.vue и ForecastList.vue - текущая погода и прогноз.
+- useWeather.js - загрузка, ошибка и данные.
+- weather.js - URL запроса, fetch и обработка ответа.
+- dataset/ - города, поля API, коды погоды и пример ответа.
+
+Города читаются из cities.csv. Поля current и daily берутся из api_fields.json, подписи к кодам погоды из weather_codes.json. Ветер в м/с.
+
+## Как проверить
+```bash
+npm test
+npm run build
+npm run preview
+```
+Выбрать город, дождаться прогноза, проверить ошибку при отключённой сети и режим Offline-demo. Тесты, сборка и сценарии Chromium с тестовым ответом API прошли на коммите 4e6a185. Живой запрос к Open-Meteo нужно проверить отдельно. Данные Offline-demo не являются актуальной погодой.
